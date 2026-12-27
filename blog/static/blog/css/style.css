@@ -1,0 +1,14 @@
+.blog-card {
+    transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.blog-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08) !important;
+}
+
+.post-content {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #2c3e50;
+}

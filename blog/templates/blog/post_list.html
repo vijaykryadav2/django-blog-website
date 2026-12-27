@@ -1,0 +1,105 @@
+{% extends "blog/base.html" %}
+
+{% block title %}Home | DevBlog{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h1 class="h3 mb-0">
+                    {% if query %}Search results for "{{ query }}"{% else %}Latest Blog Posts{% endif %}
+                </h1>
+                {% if query %}
+                <a href="{% url 'blog:post_list' %}" class="small text-decoration-none">Clear search</a>
+                {% endif %}
+            </div>
+            {% if user.is_authenticated %}
+            <a href="{% url 'blog:post_create' %}" class="btn btn-primary btn-sm">+ New Post</a>
+            {% endif %}
+        </div>
+
+        {% for post in page_obj %}
+        <article class="card shadow-sm border-0 mb-4 blog-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    {% if post.category %}
+                    <a href="{{ post.category.get_absolute_url }}" class="badge text-bg-primary text-decoration-none">
+                        {{ post.category.name }}
+                    </a>
+                    {% else %}
+                    <span class="badge text-bg-secondary">Uncategorized</span>
+                    {% endif %}
+                    <small class="text-muted">{{ post.created_at|date:"M d, Y" }}</small>
+                </div>
+                <h2 class="h4 card-title">
+                    <a href="{{ post.get_absolute_url }}" class="text-dark text-decoration-none">
+                        {{ post.title }}
+                    </a>
+                </h2>
+                <p class="card-text text-secondary">{{ post.summary|truncatechars:180 }}</p>
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                    <small class="text-muted">
+                        By <strong>{{ post.author.username }}</strong> &middot; {{ post.comment_count }} comment{{ post.comment_count|pluralize }}
+                    </small>
+                    <a href="{{ post.get_absolute_url }}" class="btn btn-outline-primary btn-sm">Read More</a>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+        <div class="card border-0 shadow-sm p-4 text-center">
+            <p class="text-muted mb-2">No published posts found.</p>
+            {% if user.is_authenticated %}
+            <div>
+                <a href="{% url 'blog:post_create' %}" class="btn btn-primary btn-sm">Write the first post</a>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Blog pagination">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">Previous</a>
+                </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+
+    <aside class="col-lg-4">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white fw-semibold">Categories</div>
+            <ul class="list-group list-group-flush">
+                {% for cat in categories %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <a href="{{ cat.get_absolute_url }}" class="text-decoration-none">{{ cat.name }}</a>
+                    <span class="badge bg-secondary rounded-pill">{{ cat.post_count }}</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">No categories yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h3 class="h6 fw-bold">About This Blog</h3>
+                <p class="small text-muted mb-0">
+                    A Django blog platform supporting categories, reader comments, author publishing, and full Django Admin moderation.
+                </p>
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}
